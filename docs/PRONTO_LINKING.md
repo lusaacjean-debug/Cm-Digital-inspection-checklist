@@ -3,8 +3,8 @@
 ## Link format
 | Purpose | Link |
 |---|---|
-| PM task text (generic) | `lusaacjean-debug.github.io/cm/?pm=<PM task>` |
-| Single plant item | `lusaacjean-debug.github.io/cm/?pm=<PM task>&t=<plant item>` |
+| PM task text (generic) | `lusaacjean-debug.github.io/Cm-Digital-inspection-checklist/?pm=<PM task>` |
+| Single plant item | `lusaacjean-debug.github.io/Cm-Digital-inspection-checklist/?pm=<PM task>&t=<plant item>` |
 | Work order / QR code | `…?pm=<PM task>&t=<plant item>&w=<work order>` |
 | Direct by checklist | `…?c=<checklist id>&tag=<plant item>&wo=<work order>` |
 

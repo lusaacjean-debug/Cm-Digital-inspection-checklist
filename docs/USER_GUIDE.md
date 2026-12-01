@@ -1,7 +1,7 @@
 # User guide — inspectors and supervisors
 
 ## Open the right checklist
-* **From the work order** — tap / copy the CM Inspect link in the Pronto task text (`lusaacjean-debug.github.io/cm/?pm=…`).
+* **From the work order** — tap / copy the CM Inspect link in the Pronto task text (`lusaacjean-debug.github.io/Cm-Digital-inspection-checklist/?pm=…`).
 * **From a QR label** on the equipment — the tag is filled in automatically.
 * **From the home page** — search (e.g. "pump", "PSV", "1000 h") or pick a discipline.
 

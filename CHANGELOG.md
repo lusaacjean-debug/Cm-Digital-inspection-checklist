@@ -2,6 +2,13 @@
 
 All notable changes to CM Inspect. Versions follow *major.minor.patch*: major = structure or numbering change, minor = new checklists or features, patch = content corrections.
 
+## [1.5.0] — 2026-12-01
+### Added
+- **Management dashboard** (one page): decisions required, priority × age matrix, overdue defects, fleet health, closed-on-time rate, record quality, trend, discipline scorecard, ranked assets needing attention; CSV export of open defects, data-file export / import to combine devices, one-page print.
+- **Français and Português**: full translation of all 172 checklists (other languages: interface only).
+### Changed
+- Organisation name shown as "Uranium Plant" throughout (screens, PDF reports, licence).
+
 ## [1.3.2] — 2026-10-09
 ### Fixed
 - Offline copy could keep serving the previous release after an update (reports were produced with the old version). The service worker is now network-first: online, every visit uses the latest release; the stored copy is only used without network.
