@@ -68,13 +68,21 @@
   .dk-card{overflow-x:auto;} .dk-big b{font-size:28px;} }
 
 @media print{
-  @page{size:A4 landscape; margin:7mm;}
-  #dashView{background:#fff !important; min-height:0; zoom:.66;}
+  @page{size:A4 landscape; margin:6mm;}
+  html,body{width:auto !important;}
+  #dashView{background:#fff !important; min-height:0; width:100% !important; zoom:1 !important;}
   #dashView .no-print, #dashView .dk-ctl, #dashView .home-back, #dashView .lang-switch, #dashView .grid-lines, #dashView .dk-note{display:none !important;}
-  #dashView .home-band{background:#fff !important; color:var(--ink) !important; border-bottom:2.5px solid var(--navy);} #dashView .home-band::after{display:none;}
-  #dashView .dk-head p{color:var(--ink-soft) !important;} #dashView .org-row{color:var(--ink-soft) !important;} #dashView .org-row strong{color:var(--ink) !important;}
-  #dashView .dk-band .home-inner{padding:2px 0 6px;} .dk-main{padding:6px 0 0; max-width:none;}
-  .dk-tiles{gap:6px;} .dk-tile, .dk-card{break-inside:avoid; padding:6px 8px;} .dk-big b{font-size:22px;} .dk-grid{gap:6px; margin-top:6px;} .dk-table{font-size:9.5pt;} .dk-declist li{font-size:9.5pt;} .dk-tl,.dk-ts{font-size:8pt;}
-  .dk-table td{padding:2px 4px;} .dk-cls{border:0; appearance:none; background:transparent;}
+  #dashView .home-band{background:#fff !important; color:var(--ink) !important; border-bottom:2px solid var(--navy);} #dashView .home-band::after{display:none;}
+  #dashView .dk-head h1{font-size:15pt !important; color:var(--ink) !important;} #dashView .dk-head p{color:var(--ink-soft) !important; font-size:8pt !important; margin:0 !important;}
+  #dashView .org-row{color:var(--ink-soft) !important; font-size:8pt !important;} #dashView .org-row strong{color:var(--ink) !important;}
+  #dashView .dk-band .home-inner{padding:0 0 3px !important; max-width:none !important;} .dk-main{padding:4px 0 0 !important; max-width:none !important;}
+  .dk-scope{font-size:8pt; margin:0 0 4px;} .dk-demo{font-size:8pt; padding:3px 8px; margin-bottom:4px;} .dk-demo .dk-btn{display:none;}
+  .dk-tiles{grid-template-columns:repeat(6,1fr) !important; gap:5px !important;}
+  .dk-grid{grid-template-columns:5fr 4fr 3fr !important; gap:5px !important; margin-top:5px !important;} .dk-grid.g2{grid-template-columns:1fr 1fr !important;} .dk-grid .dk-trend{grid-column:auto !important;}
+  .dk-tile, .dk-card{break-inside:avoid; padding:4px 7px !important; overflow:visible !important;}
+  .dk-big b{font-size:17pt !important;} .dk-tl{font-size:6.5pt !important;} .dk-ts{font-size:6.5pt !important;} .dk-card h2{font-size:7pt !important; margin-bottom:3px !important;}
+  .dk-table{font-size:7.5pt !important;} .dk-table th{font-size:6pt !important; padding:2px 3px !important;} .dk-table td{padding:1.5px 3px !important;} .dk-matrix td{font-size:9pt !important;}
+  .dk-declist{gap:3px !important;} .dk-declist li{font-size:7.5pt !important; line-height:1.25 !important;} .dk-pill{font-size:6.5pt !important; padding:1px 5px !important;}
+  .dk-svg{max-height:34mm;} .dk-legend{font-size:6.5pt !important;} .dk-cls{border:0; appearance:none; -webkit-appearance:none; background:transparent;}
 }
 html[dir="rtl"] .dk-table th.l, html[dir="rtl"] .dk-table td.l{text-align:start;}
