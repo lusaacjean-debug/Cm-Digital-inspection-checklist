@@ -141,7 +141,8 @@
     Object.keys(recs).forEach(function(id){
       var r = recs[id], st = r.st, ts = st.ts || {};
       r.eq.sections.forEach(function(sec){ (sec.items || []).forEach(function(it){
-        var v = st.items[it.id], key = id + '|' + it.id, e = reg[key], t = ts[it.id] || st.savedAt || now;
+        var fd = st.header && st.header.f_date ? Date.parse(st.header.f_date) : NaN;
+        var v = st.items[it.id], key = id + '|' + it.id, e = reg[key], t = ts[it.id] || st.savedAt || (isFinite(fd) ? fd : now);
         if (v === 'notok'){
           if (!e || e.closed){ reg[key] = { first: (e && e.closed) ? t : (e ? e.first : t), pr: st.priority && st.priority[it.id] || '', closed: null }; }
           else { e.pr = st.priority && st.priority[it.id] || e.pr || ''; if (t < e.first) e.first = t; }
