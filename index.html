@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CM Inspect — Condition Monitoring & Inspection Checklists</title>
+<meta name="description" content="Condition monitoring and inspection checklists for static, rotating, electrical, safety, gen set, mobile crusher and mobile equipment, with PDF reports.">
+<meta name="theme-color" content="#0f2330">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="assets/vendor/jspdf-2.5.1.umd.min.js"></script>
+<script src="assets/vendor/jsQR-1.4.0.js"></script>
+<link rel="stylesheet" href="assets/css/cm-inspect.css?v=1.3.2">
+<link rel="stylesheet" href="assets/css/i18n.css?v=1.4.2">
+<link rel="stylesheet" href="assets/css/dashboard.css?v=1.5.0">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/favicon.svg">
+</head>
+<body>
+
+<!-- ===================== HUB VIEW ===================== -->
+<div id="hubView">
+  <header class="home-band">
+    <div class="grid-lines"></div>
+    <div class="home-inner">
+      <div class="org-row">
+        <span class="org-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
+        <span><strong>Uranium Plant</strong> · Engineering Department · Asset Health &amp; Integrity</span>
+      </div>
+      <h1 class="home-title">Condition monitoring &amp; inspection checklists</h1>
+      <p class="home-lead">One place for every field inspection on site. Check each point against a written acceptance standard, record readings and photos, and hand over a signed PDF report with defects and a health score.</p>
+      <div class="search-wrap" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="hubSearch" class="search-input" placeholder="Find a checklist — pump, PSV, haul truck prestart, 1000 h service…" aria-label="Search checklists" autocomplete="off">
+        <button type="button" class="search-clear" id="hubSearchClear" aria-label="Clear search">✕</button>
+      </div>
+      <div class="home-facts" id="hubFacts"></div>
+      <button type="button" class="dash-btn" id="btnDash">Management dashboard</button>
+    </div>
+  </header>
+
+  <main class="home-main">
+    <section class="home-section" id="searchSection" style="display:none">
+      <h2 id="searchTitle">Results</h2>
+      <p class="section-sub" id="searchSub"></p>
+      <div class="result-list" id="searchResults"></div>
+    </section>
+
+    <div id="homeContent">
+      <section class="home-section" id="draftSection" style="display:none">
+        <h2>Continue where you left off</h2>
+        <p class="section-sub">Inspections started on this device. Drafts are saved automatically.</p>
+        <div class="draft-row" id="draftList"></div>
+      </section>
+
+      <section class="home-section">
+        <h2>Choose a discipline</h2>
+        <p class="section-sub">Each discipline holds checklists written for the equipment on site.</p>
+        <div class="disc-grid" id="hubGrid"></div>
+      </section>
+
+      <section class="home-section">
+        <h2>How an inspection works</h2>
+        <p class="section-sub">The same three steps on a phone in the field or a PC in the office.</p>
+        <div class="steps">
+          <div class="step"><h3>Select the asset</h3><p>Search or pick the discipline, open the checklist, and enter the tag, work order (or scan its QR code) and inspector.</p></div>
+          <div class="step"><h3>Inspect and record</h3><p>Mark each point OK, NOT OK or N/A against its acceptance standard. NOT OK points need a finding and a corrective action. Add readings, thickness and photos. Everything saves as you go.</p></div>
+          <div class="step"><h3>Report and act</h3><p>Download the PDF report with defects listed first, the health score and remaining life, and a sign-off block. Raise each defect as a Pronto work request.</p></div>
+        </div>
+      </section>
+
+      <section class="home-section">
+        <h2>Built on recognised standards</h2>
+        <p class="section-sub">Acceptance criteria are taken from these codes and from OEM manuals for the site equipment.</p>
+        <div class="std-list">
+          <span>API 510 · 570 · 576 · 653</span><span>ASME VIII · B30</span><span>ISO 20816 / 10816</span><span>ISO 4406 · ICML 55</span>
+          <span>ISO 4309 · 9927</span><span>ISO 3449 · 3471 · 3450</span><span>IEC 60076 · 61511 · 62271</span><span>IEEE 450 · C57.104</span>
+          <span>NFPA 25 · 70E · 72</span><span>ANSI Z358.1</span><span>AS 5062 · MDG 15 · MDG 41</span><span>ISO 55000</span>
+        </div>
+      </section>
+    </div>
+
+    <footer class="home-footer">
+      <span>© 2026 Uranium Plant — internal use only, not for distribution · CM Inspect <span id="appVersion"></span> · Engineering Department</span>
+      <span>Drafts are stored on this device only — download the PDF before clearing your browser.</span>
+    </footer>
+  </main>
+</div>
+
+<!-- ===================== MANAGEMENT DASHBOARD ===================== -->
+<div id="dashView" style="display:none">
+  <header class="home-band dk-band">
+    <div class="grid-lines"></div>
+    <div class="home-inner">
+      <div class="org-row">
+        <button class="home-back" id="dkBack" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+          <span id="dkBackTx">Inspections</span>
+        </button>
+        <span><strong>Uranium Plant</strong> · Engineering Department · Asset Health &amp; Integrity</span>
+      </div>
+      <div class="dk-head">
+        <div><h1 id="dkTitle">Management dashboard</h1><p id="dkSub">Asset health, defects and decisions — one page</p></div>
+        <div class="dk-ctl"><label for="dkPeriod" id="dkPeriodLbl">Period</label>
+          <select id="dkPeriod"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></div>
+      </div>
+    </div>
+  </header>
+  <main class="dk-main"><div id="dkRoot"></div></main>
+  <input type="file" id="dkFile" accept=".json,application/json" style="display:none">
+</div>
+
+<!-- ===================== CATEGORY VIEW ===================== -->
+<div id="catView" style="display:none">
+  <header class="home-band cat-band">
+    <div class="grid-lines"></div>
+    <div class="home-inner">
+      <button class="home-back" id="btnCatBack">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        All disciplines
+      </button>
+      <div class="cat-head">
+        <span class="disc-icon" id="catIcon"></span>
+        <h1 id="catTitle">Category</h1>
+      </div>
+      <p class="cat-desc" id="catDesc"></p>
+    </div>
+  </header>
+  <main class="home-main">
+    <div class="cat-tools">
+      <input type="search" class="cat-filter" id="catFilter" placeholder="Filter this list…" aria-label="Filter checklists">
+      <span class="cat-count" id="catCount"></span>
+    </div>
+    <div class="result-list" id="catGrid"></div>
+  </main>
+</div>
+
+<!-- ===================== FORM VIEW ===================== -->
+<div id="formView" style="display:none">
+  <div class="topbar">
+    <div class="back-row">
+      <button class="back-btn" id="btnBack">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Back
+      </button>
+    </div>
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="eyebrow" id="formEyebrow">Condition Monitoring</span>
+        <span class="title" id="formTitle">—</span>
+        <span class="doc-line" id="formDocNo"></span>
+      </div>
+      <span class="tag-pill" id="tagPill">Set tag #</span>
+      <span class="health-pill pending" id="healthPill">Health —</span>
+      <span class="health-pill pending" id="rulPill" style="display:none;">RUL —</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label"><span id="progressText">0 of 0 checks recorded</span><span id="progressPct">0%</span></div>
+    </div>
+    <div class="flag-banner" id="flagBanner">⚠ <span id="flagText"></span></div>
+  </div>
+
+  <div class="container">
+    <div class="card header-card">
+      <div class="field-grid">
+        <div class="field">
+          <label class="small-label" for="f_date">Date</label>
+          <input type="date" id="f_date">
+        </div>
+        <div class="field">
+          <label class="small-label" for="f_wo">WO #</label>
+          <div class="wo-row">
+            <input type="text" id="f_wo" placeholder="Work order #">
+            <button type="button" class="qr-btn" id="btnQrScan" title="Scan QR code">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3M20 14v3h-3M14 20h3M20 17v3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="small-label" for="f_checkby">Check by</label>
+          <input type="text" id="f_checkby" placeholder="Name">
+        </div>
+        <div class="field">
+          <label class="small-label" for="f_reviewby">Review by</label>
+          <input type="text" id="f_reviewby" placeholder="Name">
+        </div>
+        <div class="field span2">
+          <label class="small-label" for="f_tag">Equipment Tag #</label>
+          <input type="text" id="f_tag" placeholder="e.g. 75-CV-03">
+        </div>
+        <div class="field span2">
+          <label class="small-label">Inspection Method</label>
+          <div class="method-toggle">
+            <label class="chk"><input type="checkbox" id="f_visual"> Visual</label>
+            <label class="chk"><input type="checkbox" id="f_vibration"> Vibration</label>
+            <label class="chk"><input type="checkbox" id="f_ir"> Thermography</label>
+            <label class="chk"><input type="checkbox" id="f_us"> Ultrasound / UT</label>
+            <label class="chk"><input type="checkbox" id="f_oil"> Oil sampling</label>
+          </div>
+        </div>
+      </div>
+      <details class="trace-block" id="traceBlock">
+        <summary>Inspection conditions &amp; traceability <span class="trace-hint">ISO 17359 · ISO/IEC 17020 · ISO 18436</span></summary>
+        <div class="field-grid">
+          <div class="field">
+            <label class="small-label" for="f_op">Operating condition</label>
+            <select id="f_op">
+              <option value="">— select —</option>
+              <option>Running — normal load</option>
+              <option>Running — reduced load</option>
+              <option>Standby / idle</option>
+              <option>Stopped — isolated</option>
+              <option>Stopped — not isolated</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="small-label" for="f_load">Load / speed at inspection</label>
+            <input type="text" id="f_load" placeholder="e.g. 85 % · 1480 rpm">
+          </div>
+          <div class="field span2">
+            <label class="small-label" for="f_qual">Inspector qualification</label>
+            <input type="text" id="f_qual" placeholder="e.g. Vibration Analyst CAT II (ISO 18436-2)">
+          </div>
+          <div class="field">
+            <label class="small-label" for="f_instr">Test instrument &amp; serial no.</label>
+            <input type="text" id="f_instr" placeholder="e.g. FLIR T540 s/n 79312345">
+          </div>
+          <div class="field">
+            <label class="small-label" for="f_cal">Instrument calibration due</label>
+            <input type="date" id="f_cal">
+          </div>
+        </div>
+        <p class="trace-note">Your name, qualification and instrument are remembered on this device for the next inspection.</p>
+      </details>
+    </div>
+
+    <div id="sectionsRoot"></div>
+    <div class="print-only print-signoff" id="printSignoff"></div>
+  </div>
+</div>
+
+<div class="qr-modal" id="qrModal">
+  <div class="qr-modal-inner">
+    <div class="qr-modal-head"><span>Scan work order QR code</span><button type="button" class="qr-modal-close" id="qrModalClose">✕</button></div>
+    <video id="qrVideo" playsinline muted></video>
+    <div class="qr-modal-status" id="qrModalStatus">Point the camera at a QR code</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="save-note" id="saveNoteWrap"><span class="dot"></span><span id="saveNote">Not saved yet</span></div>
+<div class="actionbar" id="actionbar">
+  <button class="btn btn-ghost" id="btnClear">Clear form</button>
+  <button class="btn btn-ghost" id="btnSave">Save draft</button>
+  <button class="btn btn-ghost" id="btnPrint">Print</button>
+  <button class="btn btn-primary" id="btnPdf">Download PDF</button>
+</div>
+
+
+<!-- Application scripts: data → checklist library → app (order matters) -->
+<script src="data/document-register.js?v=1.3.2"></script>
+<script src="data/pm-task-map.js?v=1.3.2"></script>
+<script src="checklists/00-base-library.js?v=1.3.2"></script>
+<script src="checklists/10-genset-hme.js?v=1.3.2"></script>
+<script src="checklists/20-site-hyundai-mcr001.js?v=1.3.2"></script>
+<script src="checklists/30-prestart.js?v=1.3.2"></script>
+<script src="checklists/40-process-plant.js?v=1.3.2"></script>
+<script src="checklists/50-instrumentation.js?v=1.3.2"></script>
+<script src="checklists/60-routes-standard-pm.js?v=1.3.2"></script>
+<script src="assets/js/app.js?v=1.3.2"></script>
+<script src="assets/js/dashboard.js?v=1.5.0"></script>
+<script src="assets/js/i18n.js?v=1.5.0"></script>
+</body>
+</html>

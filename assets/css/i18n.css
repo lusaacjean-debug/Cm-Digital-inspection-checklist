@@ -1,0 +1,25 @@
+/* CM Inspect — assets/css/i18n.css : language switcher, right-to-left (Arabic) and CJK/Arabic/Cyrillic fonts */
+.lang-switch{display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:3px 10px; color:#fff; font-size:13px; line-height:1;}
+.lang-switch select{background:transparent; color:inherit; border:0; font:inherit; padding:5px 2px; width:auto; cursor:pointer; outline:none;}
+.lang-switch select option{color:#10222e; background:#fff;}
+.lang-flow{margin-inline-start:auto;}
+.lang-abs{position:absolute; top:14px; inset-inline-end:20px; z-index:5;}
+.back-row .lang-switch{background:#eef3f6; border-color:#cfd9e0; color:#10222e;}
+@media (max-width:560px){ .org-row{flex-wrap:wrap;} .lang-abs{top:10px; inset-inline-end:12px;} }
+@media print{ .lang-switch{display:none !important;} }
+
+/* Right-to-left (Arabic) */
+html[dir="rtl"] .home-back svg, html[dir="rtl"] .back-btn svg{transform:scaleX(-1);}
+html[dir="rtl"] .chevron{margin-inline-start:0;}
+html[dir="rtl"] input[type="text"], html[dir="rtl"] input[type="search"], html[dir="rtl"] textarea{text-align:start;}
+html[dir="rtl"] #f_tag, html[dir="rtl"] #f_wo, html[dir="rtl"] #f_date, html[dir="rtl"] #f_cal, html[dir="rtl"] input[inputmode="decimal"]{direction:ltr; text-align:right;}
+html[dir="rtl"] .item-no, html[dir="rtl"] .eq-doc{unicode-bidi:plaintext;}
+
+/* Fonts for scripts the web font does not cover (system fonts, no download) */
+html[lang="zh"] body, html[lang="zh"] button, html[lang="zh"] input, html[lang="zh"] select, html[lang="zh"] textarea{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","WenQuanYi Micro Hei",sans-serif;}
+html[lang="ja"] body, html[lang="ja"] button, html[lang="ja"] input, html[lang="ja"] select, html[lang="ja"] textarea{font-family:"Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans CJK JP","Noto Sans JP",sans-serif;}
+html[lang="ar"] body, html[lang="ar"] button, html[lang="ar"] input, html[lang="ar"] select, html[lang="ar"] textarea{font-family:"Segoe UI","Tahoma","Noto Sans Arabic","Noto Naskh Arabic",Arial,sans-serif;}
+html[lang="ru"] body, html[lang="ru"] button, html[lang="ru"] input, html[lang="ru"] select, html[lang="ru"] textarea{font-family:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;}
+
+.cmi-notice{margin:0 0 12px; padding:10px 14px; border-radius:10px; background:#fff6dd; border:1px solid #f0d58a; color:#5b4300; font-size:13.5px; line-height:1.4;}
+@media print{ .cmi-notice{display:none !important;} }
