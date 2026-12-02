@@ -28,3 +28,16 @@ Use **Print** (A4). The print-out shows every section expanded, only the selecte
 
 ## Offline
 After the first visit the site works without network. Drafts stay on the device; download the PDF when back in coverage if needed.
+
+
+## New in v1.6 — history, plan, photos, shared store
+
+**Photos on defects.** When you mark a check point NOT OK, an *Add photo* button appears under the finding. Take the photo on the spot (phone camera opens). The photo is printed under that defect in the PDF. P1 and P2 defects should always have one — the review panel reminds you.
+
+**History.** Every time you download a PDF the inspection is saved permanently on this device (and on the shared store, if connected). Open **Management dashboard → Asset history**, tap an asset, and see health, wall thickness (with corrosion rate and remaining life), readings and defects over time. Re-downloading the same inspection (same checklist, tag, work order, date) updates it, it does not duplicate it.
+
+**Plan & compliance.** Enter each asset with how often it must be inspected. The list shows what is overdue or due soon, and the route-compliance figure for the last 30 days.
+
+**Team & links.** Connect to the shared Google Sheet (see `docs/SHARED_STORE_SETUP.md`). Status line: *Nothing waiting* means everything you issued is on the shared store. Also builds the link to put on a work order in any CMMS (`docs/CMMS_LINKING.md`).
+
+**Remember:** history is created when the PDF is issued. A draft that was never issued is not in the history.

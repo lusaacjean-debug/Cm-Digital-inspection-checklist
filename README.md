@@ -3,7 +3,7 @@
 **Uranium Plant · Engineering Department · Asset Health & Integrity**
 
 Live site: **https://lusaacjean-debug.github.io/Cm-Digital-inspection-checklist/**
-Current release: **v1.5.0 (2026-12-01)** — see [CHANGELOG](CHANGELOG.md)
+Current release: **v1.6.0 (2026-12-02)** — see [CHANGELOG](CHANGELOG.md)
 
 CM Inspect is the site's web checklist system for condition monitoring, inspection and prestart checks. Each inspection is recorded against a written acceptance criterion, produces a numbered PDF report (defects first, health score, remaining life, sign-off) and is closed out in Pronto (work request for every NOT OK, PDF attached to the work order).
 
@@ -39,9 +39,14 @@ cm/
 │   ├── 40-process-plant.js         Pressure equipment, acid plant, kiln, electrical, safety
 │   ├── 50-instrumentation.js       Calibration & loop checks
 │   └── 60-routes-standard-pm.js    Area routes & standard PM checklists
+├── server/
+│   └── Code.gs                     Google Apps Script for the optional shared store (set your own team key; never commit it)
 ├── docs/
 │   ├── USER_GUIDE.md               For inspectors and supervisors
 │   ├── PRONTO_LINKING.md           How checklists are linked to Pronto
+│   ├── CMMS_LINKING.md             Link any CMMS / EAM to a checklist
+│   ├── SHARED_STORE_SETUP.md       Google Sheet shared store, backup, change log, iPhone
+│   ├── PILOT_PLAN.md               4-week pilot on one area
 │   ├── RELEASE_PROCESS.md          How to change a checklist and publish a release
 │   └── CHECKLIST_REGISTER.md       Controlled list of all checklists
 ├── .github/                        Pull request template, code owners

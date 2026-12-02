@@ -17,7 +17,7 @@
        (screen, print, PDF): section N, item N.n, independent of how the
        source data was typed ("Section 3 —", "A. MOTOR", "Coupling — B." …).
      ===================================================================== */
-  const APP_VERSION = '1.5.0', APP_RELEASE = '2026-12-01';
+  const APP_VERSION = '1.6.0', APP_RELEASE = '2026-12-02';
   // DOC_REGISTER is loaded from data/document-register.js
   function docOf(eq){ const r = DOC_REGISTER[eq.id]; return r ? { no: r[0], rev: r[1] } : { no: 'CMI-DRAFT', rev: '0' }; }
   const KEEP_UPPER = new Set(['VSD','MCC','PSV','HPP','HV','LV','HME','UPS','DC','AC','GET','ROPS','FOPS','IR','PI','NER','PFC','MEWP','TC','HT','LT','BMS','SIS','CML','UT','NDT','OEM','CW','RIP','SAG','PM','WO','WR','HFO','LO','AVR','PPE','LOTO','JSA','PDF','ISO','API','SO2','DE','NDE','RPM','CIP','LMI','RCI','PTO','ATS','PCB','PLC','DCS','VFD','II','III','IV','HPU','MOV','RTD','SMU','TLB','ADT','LHD','KSB','GSW']);
@@ -102,6 +102,8 @@
     const mins = (Math.max.apply(null, t) - Math.min.apply(null, t)) / 60000, perCheck = mins * 60 / t.length;
     return { n: t.length, mins: Math.max(1, Math.round(mins)), perCheck, fast: perCheck < 5 };
   }
+  const WO_REQUIRED = true;   // a real Pronto work order number is needed to issue a valid report (not for prestart or area routes)
+  const weakText = t => { t = String(t || '').trim(); return t.length < 8 || /^[\d\s.,;:\/\-–—]+$/.test(t); };
   function complianceIssues(eq, st){
     const h = st.header || {}, out = [], NS = numberedSections(eq), norm = x => String(x || '').toLowerCase().replace(/[^a-z]/g, '');
     const add = (text, critical, target) => out.push({ text, critical: !!critical, target: target || null });
@@ -112,7 +114,9 @@
     if (!h.f_checkby) add('Inspector not named.', true, { field: 'f_checkby' });
     else if (!/\s/.test(String(h.f_checkby).trim())) add('Inspector "' + h.f_checkby + '" — give the full name (first name and surname).', false, { field: 'f_checkby' });
     if (!h.f_date) add('Inspection date missing.', true, { field: 'f_date' });
-    if (!h.f_wo && !PRE) add('Work order missing — the report cannot be filed against the Pronto WO.', false, { field: 'f_wo' });
+    const woNeeded = WO_REQUIRED && !PRE && eq.category !== 'routes', woTxt = String(h.f_wo || '').trim();
+    if (!woTxt && !PRE) add('Work order missing — the report cannot be filed against the Pronto WO.', woNeeded, { field: 'f_wo' });
+    else if (woTxt && /^((wo)?\s*0*\d{1,3}|n\/?a|none|tbc|test|x+|0+)$/i.test(woTxt)) add('Work order "' + woTxt + '" looks like a placeholder — enter the real Pronto work order number.', woNeeded, { field: 'f_wo' });
     if (!h.f_reviewby && !PRE) add('No reviewer named.', false, { field: 'f_reviewby' });
     else if (h.f_reviewby && h.f_checkby && (norm(h.f_reviewby).indexOf(norm(h.f_checkby).slice(-6)) !== -1 || norm(h.f_checkby).indexOf(norm(h.f_reviewby)) !== -1)) add('Reviewer appears to be the inspector — review must be independent.', true, { field: 'f_reviewby' });
     if (eq.healthScoreApplicable !== false && !h.f_op) add('Operating condition not recorded (ISO 17359 — results are only comparable at known operating conditions).', false, { field: 'f_op' });
@@ -134,6 +138,23 @@
     if (noRead.length) add('Item ' + noRead.map(x => x.ref).join(', ') + ' marked OK but the section readings are empty.', false, { item: noRead[0].it.id });
     if (naSec.length) add('Section ' + naSec.map(x => x.num + ' ' + x.title).join('; ') + ' — all N/A without a reason in the comments.', false, { section: naSec[0].sec.id });
     if (nokOpen.length) add('Defect ' + nokOpen.map(x => x.ref).join(', ') + ' — NOT OK without finding, corrective action / WR number or priority.', false, { item: nokOpen[0].it.id });
+    // Findings and actions must be usable as a work request, not a number or a copy-paste
+    const weakF = [], dupA = {};
+    NS.forEach(s => s.items.forEach(x => {
+      if (st.items[x.it.id] !== 'notok') return;
+      const f = st.findings[x.it.id], a = st.corrective[x.it.id];
+      if ((f && weakText(f)) || (a && weakText(a))) weakF.push(x);
+      const k = String(a || '').trim().toLowerCase(); if (k.length >= 8) (dupA[k] = dupA[k] || []).push(x);
+    }));
+    if (weakF.length) add('Defect ' + weakF.map(x => x.ref).join(', ') + ' — the finding or action is too short to raise as a work request (for example only a number). Describe what was seen, where and how big, and the action needed.', false, { item: weakF[0].it.id });
+    Object.keys(dupA).forEach(k => { if (dupA[k].length > 1) add('Defects ' + dupA[k].map(x => x.ref).join(', ') + ' have an identical corrective action — confirm it fits each check point.', false, { item: dupA[k][0].it.id }); });
+    { const noPh = []; NS.forEach(s => s.items.forEach(x => { if (st.items[x.it.id] === 'notok' && (st.priority[x.it.id] === 'P1' || st.priority[x.it.id] === 'P2') && !((st.dphotos || {})[x.it.id] || []).length) noPh.push(x); }));
+      if (noPh.length) add('Defect ' + noPh.map(x => x.ref).join(', ') + ' is P1/P2 but has no photo evidence. A photo makes the work request much easier to approve.', false, { item: noPh[0].it.id }); }
+    const HS = eq.healthScoreApplicable !== false ? computeHealthScore(eq, st) : null;
+    if (HS && HS.worst){
+      const hasHigh = NS.some(s => s.items.some(x => st.items[x.it.id] === 'notok' && (st.priority[x.it.id] === 'P1' || st.priority[x.it.id] === 'P2')));
+      if (!hasHigh) add(HS.worst.label + ' is rated ' + HS.worst.rating + ' — ' + RATING_WORD[HS.worst.rating] + ' in the condition summary, but no P1 or P2 defect is recorded. Raise the priority or request an engineering assessment.', false, { section: HS.worst.sec });
+    }
     return out;
   }
   // A report issued with any critical gap is a DRAFT, never a valid record
@@ -215,8 +236,8 @@
 
   let currentEquipment = null;
   let currentCategory = null;
-  let state = { header:{}, items:{}, readings:{}, comments:{}, photos:{}, findings:{}, corrective:{}, priority:{}, ts:{} };
-  const STATE_DEFAULTS = { header:{}, items:{}, readings:{}, comments:{}, photos:{}, findings:{}, corrective:{}, priority:{}, ts:{} };
+  let state = { header:{}, items:{}, readings:{}, comments:{}, photos:{}, dphotos:{}, findings:{}, corrective:{}, priority:{}, ts:{} };
+  const STATE_DEFAULTS = { header:{}, items:{}, readings:{}, comments:{}, photos:{}, dphotos:{}, findings:{}, corrective:{}, priority:{}, ts:{} };
   let saveTimer = null;
 
   const hubView = document.getElementById('hubView');
@@ -428,7 +449,7 @@
 
   function openEquipment(eq){
     currentEquipment = eq;
-    state = Object.assign({}, STATE_DEFAULTS, { header:{}, items:{}, readings:{}, comments:{}, photos:{}, findings:{}, corrective:{}, priority:{}, ts:{} });
+    state = Object.assign({}, STATE_DEFAULTS, { header:{}, items:{}, readings:{}, comments:{}, photos:{}, dphotos:{}, findings:{}, corrective:{}, priority:{}, ts:{} });
 
     document.getElementById('formTitle').textContent = eq.title;
     { const dc = docOf(eq); document.getElementById('formDocNo').textContent = dc.no + '  ·  Rev ' + dc.rev; }
@@ -639,6 +660,7 @@
           prioSel.addEventListener('change', () => { state.priority[item.id] = prioSel.value; prioSel.classList.toggle('has-value', !!prioSel.value); scheduleSave(); });
         }
 
+        { const grid = row.querySelector('.item-detail-grid'); if (grid){ const dp = document.createElement('div'); dp.className = 'dphoto-wrap'; dp.setAttribute('data-dphoto', item.id); grid.appendChild(dp); renderDefectPhotos(item.id, dp); } }
         body.appendChild(row);
       });
 
@@ -838,7 +860,7 @@
 
   function computeHealthScore(eq, st){
     if (!eq || eq.healthScoreApplicable === false) return null;
-    let weightedSum = 0, weightTotal = 0, anyData = false;
+    let weightedSum = 0, weightTotal = 0, anyData = false, worstR = 0, worstLbl = '', worstSec = '';
 
     eq.sections.forEach(sec => {
       const cls = classifySection(sec);
@@ -846,6 +868,7 @@
       let secScore = null;
 
       if (cls.kind === 'rating'){
+        sec.readings.forEach(r => { const v = parseFloat(st.readings[r.id]); if (!isNaN(v) && v >= 1 && v <= 5 && v > worstR){ worstR = v; worstLbl = r.label; worstSec = sec.id; } });
         const vals = sec.readings
           .map(r => parseFloat(st.readings[r.id]))
           .filter(v => !isNaN(v) && v >= 1 && v <= 5);
@@ -869,13 +892,16 @@
     });
 
     if (!anyData || weightTotal === 0) return null;
-    const score = Math.round(weightedSum / weightTotal);
+    let score = Math.round(weightedSum / weightTotal);
+    // The condition can never be better than its worst rated component (3 Poor, 4 Critical, 5 Unsafe)
+    const cap = worstR >= 5 ? 20 : worstR >= 4 ? 39 : worstR >= 3 ? 59 : 100;
+    if (score > cap) score = cap;
     let band, label;
     if (score >= 80){ band = 'good'; label = 'Good'; }
     else if (score >= 60){ band = 'fair'; label = 'Fair — Monitor'; }
     else if (score >= 40){ band = 'poor'; label = 'Poor — Plan Repair'; }
     else { band = 'critical'; label = 'Critical — Urgent'; }
-    return { score, band, label };
+    return { score, band, label, worst: worstR >= 3 ? { label: worstLbl, rating: worstR, sec: worstSec } : null };
   }
 
   function updateHealthPill(){
@@ -895,6 +921,7 @@
     state.healthScore = health; // carried into the saved draft for the hub/category card chip
     if (health){
       pill.textContent = 'Health ' + health.score + '% · ' + health.label;
+      pill.title = health.worst ? health.worst.label + ' rated ' + health.worst.rating + ' — ' + RATING_WORD[health.worst.rating] + ' (limits the overall condition)' : '';
       pill.className = 'health-pill ' + health.band;
     } else {
       pill.textContent = 'Health —';
@@ -1057,6 +1084,33 @@
     });
   }
 
+  /* ---------------- Defect photo evidence (per NOT OK item) ---------------- */
+  function renderDefectPhotos(itemId, el){
+    const wrap = el || document.querySelector('[data-dphoto="' + itemId + '"]');
+    if (!wrap) return;
+    const list = (state.dphotos && state.dphotos[itemId]) || [];
+    wrap.innerHTML = '<div class="dphoto-lbl">Photo evidence of this defect <span>(recommended for P1/P2)</span></div><div class="dphoto-strip"></div>';
+    const strip = wrap.querySelector('.dphoto-strip');
+    list.forEach((src, idx) => {
+      const th = document.createElement('div'); th.className = 'photo-thumb';
+      th.innerHTML = '<img src="' + src + '" alt="Defect photo"><button type="button" aria-label="Remove photo">\u2715</button>';
+      th.querySelector('button').addEventListener('click', () => { state.dphotos[itemId].splice(idx, 1); renderDefectPhotos(itemId, wrap); scheduleSave(); });
+      strip.appendChild(th);
+    });
+    const add = document.createElement('label'); add.className = 'photo-add';
+    add.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Add photo<input type="file" accept="image/*" capture="environment" multiple style="display:none">';
+    add.querySelector('input').addEventListener('change', e => {
+      const files = Array.from(e.target.files || []); if (!files.length) return;
+      state.dphotos = state.dphotos || {}; state.dphotos[itemId] = state.dphotos[itemId] || [];
+      Promise.all(files.map(f => compressImage(f, 900, 0.72).catch(() => null))).then(arr => {
+        arr.filter(Boolean).forEach(u => state.dphotos[itemId].push(u));
+        renderDefectPhotos(itemId, wrap); scheduleSave();
+      });
+      e.target.value = '';
+    });
+    strip.appendChild(add);
+  }
+
   function renderPhotoStrip(secId){
     const strip = document.getElementById('strip_' + secId);
     if (!strip) return;
@@ -1212,6 +1266,7 @@
       readings: Object.assign({}, saved.readings||{}),
       comments: Object.assign({}, saved.comments||{}),
       photos: Object.assign({}, saved.photos||{}),
+      dphotos: Object.assign({}, saved.dphotos||{}),
       findings: Object.assign({}, saved.findings||{}),
       corrective: Object.assign({}, saved.corrective||{}),
       priority: Object.assign({}, saved.priority||{}),
@@ -1270,6 +1325,7 @@
       const ta = document.querySelector(`textarea[data-comment="${sec.id}"]`);
       if (ta && state.comments[sec.id]) ta.value = state.comments[sec.id];
       renderPhotoStrip(sec.id);
+      visibleItems(sec).forEach(it => renderDefectPhotos(it.id));
       refreshSection(sec);
     });
     refreshProgress();
@@ -1281,7 +1337,7 @@
     if (!currentEquipment) return;
     if (!confirm('Clear all entries on this inspection form? This cannot be undone.')) return;
     const eq = currentEquipment;
-    state = Object.assign({}, STATE_DEFAULTS, { header:{}, items:{}, readings:{}, comments:{}, photos:{}, findings:{}, corrective:{}, priority:{}, ts:{} });
+    state = Object.assign({}, STATE_DEFAULTS, { header:{}, items:{}, readings:{}, comments:{}, photos:{}, dphotos:{}, findings:{}, corrective:{}, priority:{}, ts:{} });
     document.querySelectorAll('.seg-btn.active').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('input[type=text], input[data-reading], input[data-tk]').forEach(i => { i.value = ''; i.classList.remove('missing-required'); });
     document.querySelectorAll('textarea').forEach(t => t.value = '');
@@ -1437,13 +1493,13 @@
     y += th + 10;
     let verdict = nok ? nok + ' defect' + (nok > 1 ? 's' : '') + ' recorded — raise each as a work request in Pronto before closing the WO.'
                         : (ok + nok + na) ? 'No defects recorded.' : 'No checks recorded yet.';
-    let bad = !!nok;
+    let bad = !!nok || !!(health && (health.band === 'poor' || health.band === 'critical'));
     if (GNG){
       if (GNG.decision === 'NO-GO'){ verdict = 'NO-GO — critical defect at item ' + GNG.nok.join(', ') + '. Do not operate: tag out, report, raise a work request.'; bad = true; }
       else if (GNG.decision === 'INCOMPLETE'){ verdict = 'INCOMPLETE — critical check ' + GNG.open.join(', ') + ' not recorded. Not cleared to operate.'; bad = true; }
       else verdict = 'GO — all ' + GNG.total + ' critical checks OK' + (nok ? '; ' + nok + ' non-critical defect' + (nok > 1 ? 's' : '') + ' to report.' : '.');
     }
-    doc.setFontSize(9); const VL = wrap('Result: ' + verdict + (health ? '  Condition: ' + health.label + '.' : ''), CW - 16);
+    doc.setFontSize(9); const VL = wrap('Result: ' + verdict + (health ? '  Condition: ' + health.label + (health.worst ? ' — ' + health.worst.label + ' rated ' + health.worst.rating + ' (' + RATING_WORD[health.worst.rating] + ')' : '') + '.' : ''), CW - 16);
     const vh = 8 + VL.length * 11;
     doc.setFillColor.apply(doc, bad ? C.nokbg : C.okbg); doc.rect(M, y, CW, vh, 'F');
     doc.setFillColor.apply(doc, bad ? C.nok : C.ok); doc.rect(M, y, 3, vh, 'F');
@@ -1515,6 +1571,19 @@
         font('normal', 8, C.ink); doc.text(c4, x + 5, y + 11);
         doc.setDrawColor.apply(doc, C.line); doc.line(M, y + rh, M + CW, y + rh);
         y += rh;
+        const dph = (state.dphotos && state.dphotos[d.it.id]) || [];
+        if (dph.length){
+          const ps = 74, pg = 8; let px = M + dcols[0][1] + dcols[1][1];
+          if (need(ps + 16)) tableHead(dcols);
+          font('normal', 6.8, C.soft); doc.text('Photo evidence \u2014 ref ' + (REF[d.it.id] || (k + 1)), px, y + 9);
+          dph.slice(0, 6).forEach(src => {
+            if (px + ps > M + CW){ px = M + dcols[0][1] + dcols[1][1]; y += ps + pg; need(ps + 12); }
+            try { doc.addImage(src, 'JPEG', px, y + 13, ps, ps); } catch(e){}
+            px += ps + pg;
+          });
+          y += ps + 20;
+          doc.setDrawColor.apply(doc, C.line); doc.line(M, y, M + CW, y);
+        }
       });
       y += 14;
     }
@@ -1676,7 +1745,9 @@
       const date = state.header.f_date || new Date().toISOString().slice(0,10);
       const wo = (state.header.f_wo || '').replace(/[^a-z0-9\-]/gi,'_');
       doc.save(`${wo ? wo + '_' : ''}${tag}_${currentEquipment.id}_${date}.pdf`);
-      showToast('PDF downloaded');
+      let savedHist = false;
+      if (window.cmiRecordIssued){ try { const r = await window.cmiRecordIssued(currentEquipment, state); savedHist = !!r; } catch(e){} }
+      showToast(savedHist ? 'PDF downloaded \u00b7 saved to inspection history' : 'PDF downloaded');
     } catch(err){
       showToast('PDF export failed — try again');
       console.error(err);
@@ -1739,7 +1810,7 @@
     let p; try { p = new URLSearchParams(window.location.search); } catch(e){ return; }
     // Short Pronto form: ?pm=<PM task number>&t=<plant item>&w=<work order>
     const pm = (p.get('pm') || '').trim();
-    let id = p.get('c') || p.get('checklist');
+    let id = p.get('c') || p.get('checklist') || p.get('eq');
     if (!id && pm){
       id = PM_TASK_CHECKLIST[pm];
       if (!id){ showToast('PM task ' + pm + ' has no CM Inspect checklist yet — choose it from the list'); return; }

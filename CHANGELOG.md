@@ -2,6 +2,28 @@
 
 All notable changes to CM Inspect. Versions follow *major.minor.patch*: major = structure or numbering change, minor = new checklists or features, patch = content corrections.
 
+## [1.6.0] — 2026-12-02 — history, plan, shared store, photo evidence
+### Added
+- **Permanent inspection history**: every issued inspection (PDF download) is stored per asset (checklist + tag) with readings, thickness, health, defects. Trend charts per asset: health over time, wall thickness with corrosion rate and remaining life, any numeric reading, defect life-cycle (open / closed, age). Export JSON / CSV, import JSON.
+- **Plan & compliance** tab: planned inspection frequency per asset, overdue and due-soon list, route-compliance figure for the period, plan import from CSV.
+- **Photo evidence on defects**: each NOT OK item takes photos on the phone; printed under the defect in the PDF, kept in the history and shown on the asset page; review warns when a P1/P2 defect has none.
+- **Shared store** (optional): Google Sheet + Apps Script (`server/Code.gs`) with team key, change log (who changed what), daily backup (30 kept), Drive photo folder, offline queue. Setup: `docs/SHARED_STORE_SETUP.md`.
+- **Team & links**: sync settings and status; CMMS link builder for any system (single and bulk CSV); open-work-order template. `docs/CMMS_LINKING.md`.
+- `docs/PILOT_PLAN.md`: 4-week pilot on one area with measures and a go / adjust / stop decision.
+- Example-data mode for History and Plan (never saved, never synced).
+### Changed
+- Dashboard has four tabs; the Overview is unchanged and still prints on one page.
+- Script and style addresses carry the release number so a new version is never served from an old cache.
+### Unchanged on purpose
+- Drafts, checklists and the PDF layout are as before; existing drafts load as they did.
+
+## [1.5.1] — 2026-12-02 — report quality
+### Changed
+- **Overall condition can no longer be better than its worst rated component** (3 Poor, 4 Critical, 5 Unsafe cap the health score). The report headline names the limiting component, e.g. "Condition: Poor — Foundation rated 3 (Poor)".
+- Pre-issue review now flags: findings or actions that are only a number or too short to raise as a work request; identical corrective actions on different check points; a component rated Poor or worse with no P1/P2 defect.
+- A real Pronto work order number is required to issue a valid report (not for prestart or area routes). Placeholders such as "1" are rejected. Set `WO_REQUIRED = false` in `assets/js/app.js` to relax.
+- Management dashboard "Record quality" no longer counts a finding such as "3" as complete.
+
 ## [1.5.0] — 2026-12-01
 ### Added
 - **Management dashboard** (one page): decisions required, priority × age matrix, overdue defects, fleet health, closed-on-time rate, record quality, trend, discipline scorecard, ranked assets needing attention; CSV export of open defects, data-file export / import to combine devices, one-page print.

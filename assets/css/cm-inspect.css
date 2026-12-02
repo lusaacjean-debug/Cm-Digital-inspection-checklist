@@ -370,3 +370,9 @@
   .btn-draft{background:var(--notok); color:#fff; border:none;}
   .jump-flash{outline:3px solid var(--amber) !important; outline-offset:3px; transition:outline-color .3s;}
   @media print{ .review-overlay{display:none !important;} }
+
+/* v1.6 defect photo evidence */
+.dphoto-wrap{grid-column:1/-1; margin-top:2px;}
+.dphoto-lbl{font-size:11.5px; font-weight:700; color:var(--ink-soft); margin-bottom:5px;}
+.dphoto-lbl span{font-weight:500; opacity:.8;}
+.dphoto-strip{display:flex; flex-wrap:wrap; gap:8px;}

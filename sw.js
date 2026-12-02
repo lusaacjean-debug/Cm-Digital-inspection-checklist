@@ -1,14 +1,14 @@
 /* CM Inspect — offline support. NETWORK-FIRST for everything: online you always get the
    latest release; the cache is only used when there is no network. The cache
    name changes with every release, so old files are removed automatically. */
-const CACHE = 'cm-digital-1.5.0';
+const CACHE = 'cm-digital-1.6.0';
 const ASSETS = [
  "./",
  "index.html",
  "manifest.webmanifest",
  "assets/css/cm-inspect.css","assets/css/i18n.css","assets/css/dashboard.css",
  "assets/img/favicon.svg",
- "assets/js/app.js","assets/js/dashboard.js","assets/js/i18n.js",
+ "assets/js/app.js","assets/js/dashboard.js","assets/js/history.js","assets/js/insight.js","assets/js/i18n.js",
  "assets/vendor/jsQR-1.4.0.js",
  "assets/vendor/jspdf-2.5.1.umd.min.js",
  "checklists/00-base-library.js",
