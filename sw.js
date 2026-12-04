@@ -1,7 +1,7 @@
 /* CM Inspect — offline support. NETWORK-FIRST for everything: online you always get the
    latest release; the cache is only used when there is no network. The cache
    name changes with every release, so old files are removed automatically. */
-const CACHE = 'cm-digital-1.6.0';
+const CACHE = 'cm-digital-1.6.2';
 const ASSETS = [
  "./",
  "index.html",

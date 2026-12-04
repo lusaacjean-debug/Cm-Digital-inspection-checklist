@@ -391,9 +391,21 @@
             checklistPoint('gbx_own3_5','5','','Lab analysis for Fe/Cu/Cr particles trending','Within baseline trend, no step change','')
           ]},
         { id:'gbx_own4', title:'E. COUPLINGS & ALIGNMENT', items:[
-            checklistPoint('gbx_own4_1','1','','Verify motor-to-gearbox alignment (see Coupling checklist)','Per OEM tolerance',''),
             checklistPoint('gbx_own4_2','2','','Verify gearbox-to-driven equipment alignment','Per OEM tolerance',''),
             checklistPoint('gbx_own4_3','3','','Check condition and mounting of torque arm (shaft-mount gearboxes)','Secure, no cracking, rubber bushes intact','')
+          ]},
+        { id:'gbx_drv1', title:'F. DRIVEN EQUIPMENT — OUTPUT COUPLING & GENERAL', items:[
+            checklistPoint('gbx_drv1_1','1','','Identify the driven equipment (tag and type) and record it in the findings','Driven equipment tag recorded',''),
+            checklistPoint('gbx_drv1_2','2','','Inspect the gearbox output coupling (gearbox to driven): guard, bolts, elastomer/grid/gear teeth, lubricant','Guard fitted, bolts tight, no wear, no leakage',''),
+            checklistPoint('gbx_drv1_3','3','','Check driven equipment foundation, baseplate and hold-down bolts','No cracks, no loose bolts, no soft foot',''),
+            checklistPoint('gbx_drv1_4','4','','Check driven equipment for leaks, abnormal noise and unusual smell','No leaks, smooth running',''),
+            checklistPoint('gbx_drv1_5','5','','Check driven equipment shaft seal / packing condition','No leakage beyond normal',''),
+            checklistPoint('gbx_drv1_6','6','','Check driven equipment load condition against normal (current, flow, level, belt load)','Within normal operating range','')
+          ]},
+        { id:'gbx_drv2', title:'G. DRIVEN EQUIPMENT — BEARINGS & VIBRATION', items:[
+            checklistPoint('gbx_drv2_1','1','','Check driven equipment bearing temperatures (drive end / non-drive end)','< 80°C or per OEM, stable trend',''),
+            checklistPoint('gbx_drv2_2','2','','Measure driven equipment vibration at bearing positions','ISO 20816-3 Zone A/B or OEM limit',''),
+            checklistPoint('gbx_drv2_3','3','','Check driven equipment bearing lubrication (grease / oil level and condition)','Correct level, clean lubricant','')
           ]}
       ]))},
 
@@ -466,7 +478,6 @@
             checklistPoint('lsc_own3_5','12','','Lab analysis for Fe/Cu/Cr particles trending','Within baseline trend, no step change','')
           ]},
         { id:'lsc_own4', title:'E. COUPLINGS & ALIGNMENT', items:[
-            checklistPoint('lsc_own4_1','1','','Verify motor-to-gearbox alignment (see Coupling checklist)','Per OEM tolerance',''),
             checklistPoint('lsc_own4_2','2','','Verify gearbox-to-driven equipment alignment','Per OEM tolerance',''),
             checklistPoint('lsc_own4_3','3','','Check condition and mounting of torque arm (shaft-mount gearboxes)','Secure, no cracking, rubber bushes intact','')
           ]},
@@ -521,7 +532,6 @@
             checklistPoint('msz_own3_5','12','','Lab analysis for Fe/Cu/Cr particles trending','Within baseline trend, no step change','')
           ]},
         { id:'msz_own4', title:'E. COUPLINGS & ALIGNMENT', items:[
-            checklistPoint('msz_own4_1','1','','Verify motor-to-gearbox alignment (see Coupling checklist)','Per OEM tolerance',''),
             checklistPoint('msz_own4_2','2','','Verify gearbox-to-driven equipment alignment','Per OEM tolerance',''),
             checklistPoint('msz_own4_3','3','','Check condition and mounting of torque arm (shaft-mount gearboxes)','Secure, no cracking, rubber bushes intact','')
           ]},
@@ -537,7 +547,6 @@
             checklistPoint('msz_own6_4','10','','Check auto-lube system function, grease level/flow','System functional, correct flow rate','')
           ]},
         { id:'msz_own7', title:'D. DRIVE SYSTEM', items:[
-            checklistPoint('msz_own7_1','1','','Refer to Induction Motor checklist','Per Motor checklist',''),
             checklistPoint('msz_own7_2','2','','Refer to Gearbox checklist','Per Gearbox checklist',''),
             checklistPoint('msz_own7_3','3','','Inspect drive chain or coupling linking rolls for wear, tension, lubrication','Correct tension, lubricated, within wear limit',''),
             checklistPoint('msz_own7_4','4','','Verify shear pin/torque limiter/overload clutch condition and setting','Correct rating fitted, undamaged','')
@@ -576,8 +585,6 @@
           ]},
         { id:'jcr_own4', title:'FLYWHEEL & DRIVE', items:[
             checklistPoint('jcr_own4_1','12','','Inspect for cracks, balance, guard condition','No cracks, balanced, guarded',''),
-            checklistPoint('jcr_own4_2','13','','Check belt tension, wear, sheave alignment','Correct tension, no cracking, aligned',''),
-            checklistPoint('jcr_own4_3','14','','Refer to Motor and Coupling checklists','Per respective checklists','')
           ]},
         { id:'jcr_own5', title:'D. LUBRICATION SYSTEM', items:[
             checklistPoint('jcr_own5_1','1','','Check Greasel level, filter condition, pump operation, flow to all points','Correct level, clean, system functional',''),
@@ -609,8 +616,6 @@
             checklistPoint('cnf_own3_1','6','','Check DE/NDE bearing temperature','< 80°C or per OEM',''),
             checklistPoint('cnf_own3_2','7','','Check grease/oil level and re-lubrication per schedule','Per OEM schedule, correct grade',''),
             checklistPoint('cnf_own3_3','8','','Measure vibration at bearing housings','ISO 10816-3 Zone A/B',''),
-            checklistPoint('cnf_own3_4','9','','Check belt tension, wear, sheave alignment','Correct tension, aligned, no cracking',''),
-            checklistPoint('cnf_own3_5','10','','Refer to Coupling checklist','Per Coupling checklist',''),
             checklistPoint('cnf_own3_6','11','','Check for oil/grease leakage at shaft seals','No leaks','')
           ]},
         { id:'cnf_own4', title:'PERFORMANCE', items:[
@@ -721,7 +726,6 @@
             checklistPoint('cbp_own2_1','1','','Inspect lagging for wear, delamination, embedded material','Within wear allowance, bonded, clear grooves',''),
             checklistPoint('cbp_own2_2','2','','Check DE/NDE bearing condition','< 80°C, ISO 10816-3 within limit',''),
             checklistPoint('cbp_own2_3','3','','Inspect for cracking, fretting at shaft/hub interface','No cracks, no fretting',''),
-            checklistPoint('cbp_own2_4','4','','Refer to Coupling checklist; verify guard fitted','Per Coupling checklist, guard secure','')
           ]},
         { id:'cbp_own3', title:'E. SNUB PULLEY(if applicable)', items:[
             checklistPoint('cbp_own3_1','1','','Inspect for wear, material build-up, damage','Within wear allowance, minimal build-up',''),
@@ -775,7 +779,6 @@
           ]},
         { id:'scc_own4', title:'DRIVE', items:[
             checklistPoint('scc_own4_1','9','','Drive Motor & Gearbox','Refer to Motor and Gearbox checklists',''),
-            checklistPoint('scc_own4_2','10','','Coupling','Refer to Coupling checklist',''),
             checklistPoint('scc_own4_3','11','','Shear Pin/Torque Limiter','Check condition and rating of overload protection','')
           ]},
         { id:'scc_own5', title:'INLET / OUTLET', items:[

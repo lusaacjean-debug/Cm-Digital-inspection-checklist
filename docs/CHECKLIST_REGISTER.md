@@ -40,17 +40,17 @@ Controlled list of every checklist in CM Inspect. Document numbers are **frozen*
 | CMI-ROT-001 | 0 | Centrifugal Pump | `centrifugal-pump` | 45 |
 | CMI-ROT-002 | 0 | Positive Displacement Pump | `positive-displacement-pump` | 48 |
 | CMI-ROT-003 | 0 | Progressive Cavity Pump | `progressive-cavity-pump` | 48 |
-| CMI-ROT-004 | 0 | Gearbox | `gearbox` | 46 |
+| CMI-ROT-004 | 2 | Gearbox | `gearbox` | 54 |
 | CMI-ROT-005 | 0 | Agitator | `agitator` | 55 |
-| CMI-ROT-006 | 0 | Linear Screen — Standard Checklist | `linear-screen-standard` | 62 |
-| CMI-ROT-007 | 0 | Mineral Sizer — Standard Checklist | `mineral-sizer-standard` | 62 |
-| CMI-ROT-008 | 0 | Jaw Crusher | `jaw-crusher` | 50 |
-| CMI-ROT-009 | 0 | Centrifugal Fan | `centrifugal-fan` | 45 |
+| CMI-ROT-006 | 1 | Linear Screen — Standard Checklist | `linear-screen-standard` | 61 |
+| CMI-ROT-007 | 1 | Mineral Sizer — Standard Checklist | `mineral-sizer-standard` | 60 |
+| CMI-ROT-008 | 1 | Jaw Crusher | `jaw-crusher` | 48 |
+| CMI-ROT-009 | 1 | Centrifugal Fan | `centrifugal-fan` | 43 |
 | CMI-ROT-010 | 0 | Blower | `blower` | 46 |
 | CMI-ROT-011 | 0 | Centrifuge | `centrifuge` | 44 |
 | CMI-ROT-012 | 0 | Rotary Valve | `rotary-valve` | 42 |
-| CMI-ROT-013 | 0 | Conveyor Belt-Pulleys | `conveyor-belt-pulleys` | 59 |
-| CMI-ROT-014 | 0 | Screw Conveyor | `screw-conveyor` | 46 |
+| CMI-ROT-013 | 1 | Conveyor Belt-Pulleys | `conveyor-belt-pulleys` | 58 |
+| CMI-ROT-014 | 1 | Screw Conveyor | `screw-conveyor` | 45 |
 | CMI-ROT-015 | 0 | Ball / SAG / Rod Mill — Standard Checklist | `ball-sag-rod-mill` | 43 |
 | CMI-ROT-016 | 0 | Vibrating Feeder | `vibrating-feeder` | 37 |
 | CMI-ROT-017 | 0 | Thickener Rake — Standard Checklist | `thickener-rake-standard` | 40 |

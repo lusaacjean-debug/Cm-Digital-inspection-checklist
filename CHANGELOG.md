@@ -2,6 +2,26 @@
 
 All notable changes to CM Inspect. Versions follow *major.minor.patch*: major = structure or numbering change, minor = new checklists or features, patch = content corrections.
 
+## [1.6.2] — 2026-12-04 — real priorities and gearbox with drive and driven
+No new features. The P1–P4 scale and its response times are unchanged (P1 Immediate · P2 ≤ 7 days · P3 ≤ 30 days · P4 Next shutdown).
+### Changed
+- **Default priority is now based on consequence.** When a check point is marked NOT OK and no priority is set, the form suggests one from what the check point protects: P1 safety device or barrier not available (e-stop, guards, interlocks, relief valves, fire protection, isolation, JSA); P2 safety, containment or structural integrity, or the equipment will stop if left (leaks, bearings, vibration, alignment, bolts, foundation, corrosion, lubrication, protection); P3 degradation that can be planned (coating, insulation, liners, wear, drainage, supports, filters); P4 labelling and paperwork. The reason is shown under the field. Asset class A (dashboard) raises P3/P4 by one level. The inspector can always change it, and a priority already chosen or saved in a draft is never overwritten.
+- **Review check:** a note appears when a chosen priority is two or more levels from the usual one for that check point, and when four or more defects all have the same priority. Notes do not block the report.
+- **Gearbox (Rev 2):** the checklist is now always Motor → Coupling (type chosen) → Gearbox → output coupling → Driven equipment, with new sections F (driven equipment: output coupling, foundation, leaks, seals, load) and G (driven equipment bearings, vibration, lubrication).
+
+## [1.6.1] — 2026-12-04 — optimisation from the first team reports
+No new features. Corrections made after reviewing 19 reports issued by the team.
+### Changed
+- **Health score is now graded.** Before, any component rated 3 forced exactly 59 %, so ten different tanks all scored 59 %. Now: checks are weighted by defect priority (P1 3, P2 2, P3 1.25, P4 0.75); the condition rating score is 60 % average + 40 % weakest component (Good 100, Fair 75, Poor 45, Critical 20, Unsafe 5); with a rating table the result is 60 % ratings + 40 % checks. A Poor component still means the asset cannot be "Good" (max 79); Critical max 49; Unsafe max 24; half or more of the components Poor or worse max 59. On the team's 10 tank reports: 3 stay Poor (59), 7 are Fair (69–74) and now differ by their defects.
+- **Rotating equipment checklists:** removed items that only said "Refer to Coupling / Motor checklist" or repeated the Coupling section (motor-to-gearbox alignment, belt tension on jaw crusher and centrifugal fan, pulley guard, screw-conveyor coupling). The structure Motor → Coupling (type chosen) → Driven is unchanged. Revision 1 for: Gearbox, Linear Screen Standard, Mineral Sizer Standard, Jaw Crusher, Centrifugal Fan, Conveyor Belt-Pulleys, Screw Conveyor.
+- A defect finding that is only a number (for example "3") now blocks a valid report; a measured value with a unit ("3.2 mm") is accepted. The input prompt now says what to write.
+- A report in which no condition check point was answered OK or NOT OK (only N/A or safety) can no longer be issued as valid. A note appears when more than 60 % of the check points are N/A.
+- Asset tags that differ only by space, hyphen or underscore ("420 PH 430", "420-PH-430") are now the same asset in the history and plan.
+### Fixed
+- **Answers, ratings and photos of one asset were carried into the next asset** on the same checklist (identical photos were found in reports for different tanks). When the tag is changed on a form that was already issued, the form now asks to start a clean inspection for the new asset. The inspection start time is reset with it.
+### Note
+- Health values stored in the history before 1.6.1 keep the old method; trend lines can show a step at this release.
+
 ## [1.6.0] — 2026-12-02 — history, plan, shared store, photo evidence
 ### Added
 - **Permanent inspection history**: every issued inspection (PDF download) is stored per asset (checklist + tag) with readings, thickness, health, defects. Trend charts per asset: health over time, wall thickness with corrosion rate and remaining life, any numeric reading, defect life-cycle (open / closed, age). Export JSON / CSV, import JSON.

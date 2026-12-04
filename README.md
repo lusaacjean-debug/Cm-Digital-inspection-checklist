@@ -3,7 +3,7 @@
 **Uranium Plant · Engineering Department · Asset Health & Integrity**
 
 Live site: **https://lusaacjean-debug.github.io/Cm-Digital-inspection-checklist/**
-Current release: **v1.6.0 (2026-12-02)** — see [CHANGELOG](CHANGELOG.md)
+Current release: **v1.6.2 (2026-12-04)** — see [CHANGELOG](CHANGELOG.md)
 
 CM Inspect is the site's web checklist system for condition monitoring, inspection and prestart checks. Each inspection is recorded against a written acceptance criterion, produces a numbered PDF report (defects first, health score, remaining life, sign-off) and is closed out in Pronto (work request for every NOT OK, PDF attached to the work order).
 

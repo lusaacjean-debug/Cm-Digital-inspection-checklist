@@ -17,7 +17,7 @@
        (screen, print, PDF): section N, item N.n, independent of how the
        source data was typed ("Section 3 —", "A. MOTOR", "Coupling — B." …).
      ===================================================================== */
-  const APP_VERSION = '1.6.0', APP_RELEASE = '2026-12-02';
+  const APP_VERSION = '1.6.2', APP_RELEASE = '2026-12-04';
   // DOC_REGISTER is loaded from data/document-register.js
   function docOf(eq){ const r = DOC_REGISTER[eq.id]; return r ? { no: r[0], rev: r[1] } : { no: 'CMI-DRAFT', rev: '0' }; }
   const KEEP_UPPER = new Set(['VSD','MCC','PSV','HPP','HV','LV','HME','UPS','DC','AC','GET','ROPS','FOPS','IR','PI','NER','PFC','MEWP','TC','HT','LT','BMS','SIS','CML','UT','NDT','OEM','CW','RIP','SAG','PM','WO','WR','HFO','LO','AVR','PPE','LOTO','JSA','PDF','ISO','API','SO2','DE','NDE','RPM','CIP','LMI','RCI','PTO','ATS','PCB','PLC','DCS','VFD','II','III','IV','HPU','MOV','RTD','SMU','TLB','ADT','LHD','KSB','GSW']);
@@ -35,6 +35,34 @@
     if (/[A-Z]{3}/.test(t) && t === t.toUpperCase()) t = smartCase(t);
     return t;
   }
+  /* ---- Default priority (v1.6.2) ----------------------------------------------------------
+     A NOT OK point gets a suggested priority from the consequence of that check point failing — not from the
+     inspector's impression of the day. Scale unchanged: P1 immediate · P2 ≤ 7 days · P3 ≤ 30 days · P4 next shutdown.
+       P1  a safety device or barrier is not available (guard, e-stop, interlock, relief device, fire protection,
+           isolation, fall protection) — risk to people now
+       P2  safety, containment, structural integrity or a failure mode that will stop the equipment if left
+           (leak, bearing, vibration, alignment, fasteners, foundation, crack, corrosion, lubrication, seal, valve,
+           earth, access ways)
+       P4  identification, labelling, housekeeping, records — no effect on safety or function
+       P3  everything else: degradation that can be planned (coating, wear, supports, filters, drainage)
+     Asset class A (set on the dashboard) raises a P3 / P4 suggestion by one level. The inspector can always
+     change it; the pre-issue review questions a choice two or more levels away from the suggestion. */
+  const PRIO_RULES = [
+    ['P1', /emergency stop|e-?stop|pull[- ]?cord|interlock|overspeed|safety valve|relief valve|\bpsv\b|rupture disc|fire (detect|protect|suppress|alarm)|extinguisher|fall protection|lock-?out|\bloto\b|confined space|exclusion zone|egress|\bppe\b|\bjsa\b|take 5|risk assessment|guard/, 'a safety device or barrier is not available — risk to people now'],
+    ['P4', /\bsign(age|s)?\b|\blabel|identification|nameplate data|tag number|housekeeping|tidiness|documentation|logbook|service record|colour cod|submission form|work order in|close[d]? out|paperwork/, 'identification, labelling or paperwork — no effect on safety or function'],
+    ['P2', /leak|weep|seep|bearing|vibration|noise|backlash|gear (tooth|mesh)|alignment|coupling|\bbolt|fastener|hold[- ]?down|foundation|grout|crack|settlement|corrosion|oil level|lubricant|grease|contamination|\bseal|valve|earth|ground(ing)?\b|overload|protection|brake|temperature|overheat|handrail|stair|ladder|platform|walkway|belt (tension|wear|alignment)|cloth|torn|tear|thickness|\bweld|hydraulic|pressure/, 'affects safety, containment or structural integrity, or will stop the equipment if left'],
+    ['P3', /coating|paint|insulation|lagging|liner|\bwear|drain|slope|support|bracket|filter|breather|cooling|fan\b|gasket|vent|spray|mount/, 'degradation that can be planned']
+  ];
+  function suggestPriority(eq, sec, it){
+    const t = ((it.component || '') + ' ' + (it.checkpoint || it.label || '')).toLowerCase();
+    let p = 'P3', why = 'degradation that can be planned';
+    for (const r of PRIO_RULES){ if (r[1].test(t)){ p = r[0]; why = r[2]; break; } }
+    let cls = ''; try { cls = (JSON.parse(localStorage.getItem('cmi_crit') || '{}') || {})[eq.id] || ''; } catch(e){}
+    if (cls === 'A' && (p === 'P3' || p === 'P4')){ p = p === 'P4' ? 'P3' : 'P2'; why += ' — raised one level: asset class A'; }
+    return { p, why };
+  }
+  const PRIO_RANK = { P1: 1, P2: 2, P3: 3, P4: 4 };
+
   function numberedSections(eq){
     const out = []; let n = 0;
     for (const sec of eq.sections){
@@ -139,18 +167,32 @@
     if (naSec.length) add('Section ' + naSec.map(x => x.num + ' ' + x.title).join('; ') + ' — all N/A without a reason in the comments.', false, { section: naSec[0].sec.id });
     if (nokOpen.length) add('Defect ' + nokOpen.map(x => x.ref).join(', ') + ' — NOT OK without finding, corrective action / WR number or priority.', false, { item: nokOpen[0].it.id });
     // Findings and actions must be usable as a work request, not a number or a copy-paste
-    const weakF = [], dupA = {};
+    const weakF = [], numF = [], dupA = {};
     NS.forEach(s => s.items.forEach(x => {
       if (st.items[x.it.id] !== 'notok') return;
       const f = st.findings[x.it.id], a = st.corrective[x.it.id];
-      if ((f && weakText(f)) || (a && weakText(a))) weakF.push(x);
+      if (f && /^[\d\s.,;:\/\-–—]+$/.test(String(f).trim())) numF.push(x);        // a bare number is not a finding
+      else if ((f && weakText(f)) || (a && weakText(a))) weakF.push(x);
       const k = String(a || '').trim().toLowerCase(); if (k.length >= 8) (dupA[k] = dupA[k] || []).push(x);
     }));
+    if (numF.length) add('Defect ' + numF.map(x => x.ref).join(', ') + ' — the finding is only a number. Write what you saw and where (for example "paint blistered, 0.5 m² near nozzle"); a measured value needs its unit (for example "3.2 mm"). The condition rating is entered in the rating table, not here.', true, { item: numF[0].it.id });
     if (weakF.length) add('Defect ' + weakF.map(x => x.ref).join(', ') + ' — the finding or action is too short to raise as a work request (for example only a number). Describe what was seen, where and how big, and the action needed.', false, { item: weakF[0].it.id });
     Object.keys(dupA).forEach(k => { if (dupA[k].length > 1) add('Defects ' + dupA[k].map(x => x.ref).join(', ') + ' have an identical corrective action — confirm it fits each check point.', false, { item: dupA[k][0].it.id }); });
+    { const far = [], pr = [];
+      NS.forEach(sc => sc.items.forEach(x => { if (st.items[x.it.id] !== 'notok' || !st.priority[x.it.id]) return;
+        pr.push(st.priority[x.it.id]); const sg = suggestPriority(eq, sc.sec, x.it);
+        if (Math.abs(PRIO_RANK[st.priority[x.it.id]] - PRIO_RANK[sg.p]) >= 2) far.push(x.ref + ' (' + st.priority[x.it.id] + ', usual ' + sg.p + ')'); }));
+      if (far.length) add('Priority check — ' + far.join('; ') + '. These are two or more levels from the usual priority for that check point; confirm the choice.', false, null);
+      if (pr.length >= 4 && pr.every(v => v === pr[0]) && pr[0] !== 'P4') add('All ' + pr.length + ' defects are ' + pr[0] + '. Check each one: P1 immediate, P2 within 7 days, P3 within 30 days, P4 next shutdown.', false, null); }
     { const noPh = []; NS.forEach(s => s.items.forEach(x => { if (st.items[x.it.id] === 'notok' && (st.priority[x.it.id] === 'P1' || st.priority[x.it.id] === 'P2') && !((st.dphotos || {})[x.it.id] || []).length) noPh.push(x); }));
       if (noPh.length) add('Defect ' + noPh.map(x => x.ref).join(', ') + ' is P1/P2 but has no photo evidence. A photo makes the work request much easier to approve.', false, { item: noPh[0].it.id }); }
     const HS = eq.healthScoreApplicable !== false ? computeHealthScore(eq, st) : null;
+    if (eq.healthScoreApplicable !== false && !HS && !C0.open.length){
+      const scorable = eq.sections.some(sec => { const c = classifySection(sec); return !c.exclude && ((sec.items && sec.items.length) || (c.kind === 'rating' && sec.readings && sec.readings.length)); });
+      if (scorable) add('No condition check point was answered OK or NOT OK — only N/A or procedural safety checks. This report contains no inspection result.', true, null);
+    }
+    { let tot = 0, na = 0; NS.forEach(s => { if (classifySection(s.sec).exclude) return; s.items.forEach(x => { tot++; if (st.items[x.it.id] === 'na') na++; }); });
+      if (tot >= 10 && na / tot > 0.6 && HS) add(Math.round(na / tot * 100) + ' % of the check points are N/A (' + na + ' of ' + tot + '). Confirm they genuinely do not apply to this equipment.', false, null); }
     if (HS && HS.worst){
       const hasHigh = NS.some(s => s.items.some(x => st.items[x.it.id] === 'notok' && (st.priority[x.it.id] === 'P1' || st.priority[x.it.id] === 'P2')));
       if (!hasHigh) add(HS.worst.label + ' is rated ' + HS.worst.rating + ' — ' + RATING_WORD[HS.worst.rating] + ' in the condition summary, but no P1 or P2 defect is recorded. Raise the priority or request an engineering assessment.', false, { section: HS.worst.sec });
@@ -598,7 +640,7 @@
           <div class="item-detail-grid">
             <div class="item-detail-field">
               <label>Findings / Measured Value</label>
-              <input type="text" data-finding="${item.id}" placeholder="Enter finding or measured value">
+              <input type="text" data-finding="${item.id}" placeholder="What you saw and where, or measured value with unit (e.g. 3.2 mm)">
             </div>
             <div class="item-detail-field">
               <label>Corrective Action / WR No.</label>
@@ -618,7 +660,7 @@
           <div class="item-detail-grid nok-only">
             <div class="item-detail-field">
               <label>Findings / Measured Value</label>
-              <input type="text" data-finding="${item.id}" placeholder="Enter finding or measured value">
+              <input type="text" data-finding="${item.id}" placeholder="What you saw and where, or measured value with unit (e.g. 3.2 mm)">
             </div>
             <div class="item-detail-field">
               <label>Corrective Action / WR No.</label>
@@ -644,6 +686,16 @@
             row.classList.toggle('is-notok', btn.dataset.v === 'notok');
             state.ts[item.id] = Date.now();
             if (!state.header.startedAt) state.header.startedAt = Date.now();
+            if (btn.dataset.v === 'notok'){
+              const ps = row.querySelector(`select[data-priority="${item.id}"]`);
+              if (ps && !state.priority[item.id]){
+                const sg = suggestPriority(currentEquipment, sec, item);
+                ps.value = sg.p; state.priority[item.id] = sg.p; ps.classList.add('has-value');
+                let hint = row.querySelector('.prio-why');
+                if (!hint){ hint = document.createElement('div'); hint.className = 'prio-why'; ps.parentNode.appendChild(hint); }
+                hint.textContent = 'Suggested ' + sg.p + ' — ' + sg.why + '. Change it if the condition you found is worse or better.';
+              }
+            }
             refreshSection(sec);
             refreshProgress();
             refreshItemValidation(row, item);
@@ -657,7 +709,7 @@
           findingInp.addEventListener('input', () => { state.findings[item.id] = findingInp.value; refreshItemValidation(row, item); scheduleSave(); });
           correctiveInp.addEventListener('input', () => { state.corrective[item.id] = correctiveInp.value; refreshItemValidation(row, item); scheduleSave(); });
           const prioSel = row.querySelector(`select[data-priority="${item.id}"]`);
-          prioSel.addEventListener('change', () => { state.priority[item.id] = prioSel.value; prioSel.classList.toggle('has-value', !!prioSel.value); scheduleSave(); });
+          prioSel.addEventListener('change', () => { state.priority[item.id] = prioSel.value; prioSel.classList.toggle('has-value', !!prioSel.value); const hh = row.querySelector('.prio-why'); if (hh) hh.remove(); scheduleSave(); });
         }
 
         { const grid = row.querySelector('.item-detail-grid'); if (grid){ const dp = document.createElement('div'); dp.className = 'dphoto-wrap'; dp.setAttribute('data-dphoto', item.id); grid.appendChild(dp); renderDefectPhotos(item.id, dp); } }
@@ -858,50 +910,55 @@
     return { weight: 1, exclude: false, kind: 'minor' };
   }
 
+  /* ---- Health score (v1.6.1) ----------------------------------------------------------
+     Checks   : per section, OK / (OK + severity-weighted NOT OK). Severity: P1 3, P2 2, P3 1.25, P4 0.75,
+                no priority 2. N/A is ignored. Sections are weighted critical 3 / major 2 / minor 1.
+     Ratings  : engineer's condition rating per component (1 Good … 5 Unsafe) mapped 100/75/45/20/5;
+                rating score = 60 % average + 40 % weakest component (a chain is as weak as its weakest link).
+     Blend    : with a rating table, 60 % ratings + 40 % checks; otherwise checks only.
+     Ceiling  : a component rated 3 (Poor) means the asset cannot be "Good" (max 79); rated 4 max 49; rated 5 max 24;
+                half or more of the components rated 3 or worse: max 59 (Poor). */
+  const SEVERITY_W = { P1: 3, P2: 2, P3: 1.25, P4: 0.75 };
+  const RATING_SCORE = { 1: 100, 2: 75, 3: 45, 4: 20, 5: 5 };
   function computeHealthScore(eq, st){
     if (!eq || eq.healthScoreApplicable === false) return null;
-    let weightedSum = 0, weightTotal = 0, anyData = false, worstR = 0, worstLbl = '', worstSec = '';
+    let cSum = 0, cW = 0, rSum = 0, rN = 0, worstR = 0, worstLbl = '', worstSec = '';
+    const rated = [];
 
     eq.sections.forEach(sec => {
       const cls = classifySection(sec);
       if (cls.exclude) return;
-      let secScore = null;
-
       if (cls.kind === 'rating'){
-        sec.readings.forEach(r => { const v = parseFloat(st.readings[r.id]); if (!isNaN(v) && v >= 1 && v <= 5 && v > worstR){ worstR = v; worstLbl = r.label; worstSec = sec.id; } });
-        const vals = sec.readings
-          .map(r => parseFloat(st.readings[r.id]))
-          .filter(v => !isNaN(v) && v >= 1 && v <= 5);
-        if (vals.length){
-          const avgRating = vals.reduce((a,b) => a+b, 0) / vals.length;
-          secScore = Math.max(0, Math.min(100, (6 - avgRating) / 5 * 100));
-        }
+        sec.readings.forEach(r => {
+          const v = parseFloat(st.readings[r.id]);
+          if (isNaN(v) || v < 1 || v > 5) return;
+          const k = Math.round(v); rated.push(k); rSum += RATING_SCORE[k]; rN++;
+          if (v > worstR){ worstR = v; worstLbl = r.label; worstSec = sec.id; }
+        });
       } else if (sec.items && sec.items.length){
-        const vals = visibleItems(sec).map(i => st.items[i.id]).filter(v => v === 'ok' || v === 'notok');
-        if (vals.length){
-          const okCount = vals.filter(v => v === 'ok').length;
-          secScore = okCount / vals.length * 100;
-        }
-      }
-
-      if (secScore !== null){
-        anyData = true;
-        weightedSum += secScore * cls.weight;
-        weightTotal += cls.weight;
+        let ok = 0, fail = 0;
+        visibleItems(sec).forEach(i => {
+          const v = st.items[i.id];
+          if (v === 'ok') ok++;
+          else if (v === 'notok') fail += SEVERITY_W[(st.priority || {})[i.id]] || 2;
+        });
+        if (ok + fail > 0){ cSum += ok / (ok + fail) * 100 * cls.weight; cW += cls.weight; }
       }
     });
 
-    if (!anyData || weightTotal === 0) return null;
-    let score = Math.round(weightedSum / weightTotal);
-    // The condition can never be better than its worst rated component (3 Poor, 4 Critical, 5 Unsafe)
-    const cap = worstR >= 5 ? 20 : worstR >= 4 ? 39 : worstR >= 3 ? 59 : 100;
-    if (score > cap) score = cap;
+    const C = cW ? cSum / cW : null;
+    const R = rN ? 0.6 * (rSum / rN) + 0.4 * Math.min.apply(null, rated.map(k => RATING_SCORE[k])) : null;
+    if (C === null && R === null) return null;
+    let score = (C !== null && R !== null) ? 0.4 * C + 0.6 * R : (C !== null ? C : R);
+    let cap = worstR >= 5 ? 24 : worstR >= 4 ? 49 : worstR >= 3 ? 79 : 100;
+    if (rated.length >= 4 && rated.filter(k => k >= 3).length * 2 >= rated.length) cap = Math.min(cap, 59);   // half or more of the components Poor or worse
+    score = Math.round(Math.min(score, cap));
     let band, label;
     if (score >= 80){ band = 'good'; label = 'Good'; }
     else if (score >= 60){ band = 'fair'; label = 'Fair — Monitor'; }
     else if (score >= 40){ band = 'poor'; label = 'Poor — Plan Repair'; }
     else { band = 'critical'; label = 'Critical — Urgent'; }
-    return { score, band, label, worst: worstR >= 3 ? { label: worstLbl, rating: worstR, sec: worstSec } : null };
+    return { score, band, label, worst: worstR >= 3 ? { label: worstLbl, rating: worstR, sec: worstSec } : null, poor: rated.filter(k => k >= 3).length, rated: rated.length };
   }
 
   function updateHealthPill(){
@@ -1143,6 +1200,17 @@
     el.addEventListener('input', onChange);
     if (el.tagName === 'SELECT') el.addEventListener('change', onChange);
   });
+  /* Same checklist, next asset: answers, ratings, readings and photos of the asset just issued must not carry over. */
+  document.getElementById('f_tag').addEventListener('change', () => {
+    const el = document.getElementById('f_tag'), was = state.header.issuedTag, now = canonTag(el.value);
+    if (!was || !now || now === was) return;
+    const oldTag = (state.header.issuedTag || '');
+    if (confirm('This form was already issued for ' + oldTag + '.\n\nYou have entered a different tag (' + el.value.trim() + ').\n\nOK = start a clean inspection for the new asset (clears answers, ratings, readings and photos so nothing from ' + oldTag + ' is carried over).\nCancel = keep everything (only if you are just correcting the spelling of the tag).')){
+      const keep = el.value.trim();
+      skipClearConfirm = true; document.getElementById('btnClear').click();
+      el.value = keep; state.header.f_tag = keep; document.getElementById('tagPill').textContent = keep; scheduleSave();
+    } else { state.header.issuedTag = now; scheduleSave(); }
+  });
   METHOD_IDS.forEach(id => {
     document.getElementById(id).addEventListener('change', (e) => {
       state.header[id] = e.target.checked; scheduleSave();
@@ -1333,9 +1401,12 @@
 
   document.getElementById('btnSave').addEventListener('click', () => saveDraft(true));
 
+  let skipClearConfirm = false;
+  const canonTag = t => String(t || '').trim().toUpperCase().replace(/[\s_\-]+/g, '-');
   document.getElementById('btnClear').addEventListener('click', () => {
     if (!currentEquipment) return;
-    if (!confirm('Clear all entries on this inspection form? This cannot be undone.')) return;
+    if (!skipClearConfirm && !confirm('Clear all entries on this inspection form? This cannot be undone.')) return;
+    skipClearConfirm = false;
     const eq = currentEquipment;
     state = Object.assign({}, STATE_DEFAULTS, { header:{}, items:{}, readings:{}, comments:{}, photos:{}, dphotos:{}, findings:{}, corrective:{}, priority:{}, ts:{} });
     document.querySelectorAll('.seg-btn.active').forEach(b => b.classList.remove('active'));
@@ -1364,6 +1435,7 @@
       const strip = document.getElementById('strip_'+sec.id);
       if (strip) strip.querySelectorAll('.photo-thumb').forEach(el=>el.remove());
       (sec.readings || []).forEach(r => { if (r.unit === 'mm') refreshThicknessPoint(r.id); });
+      visibleItems(sec).forEach(it => renderDefectPhotos(it.id));
       refreshSection(sec);
     });
     refreshProgress();
@@ -1745,6 +1817,7 @@
       const date = state.header.f_date || new Date().toISOString().slice(0,10);
       const wo = (state.header.f_wo || '').replace(/[^a-z0-9\-]/gi,'_');
       doc.save(`${wo ? wo + '_' : ''}${tag}_${currentEquipment.id}_${date}.pdf`);
+      state.header.issuedTag = canonTag(state.header.f_tag); scheduleSave();
       let savedHist = false;
       if (window.cmiRecordIssued){ try { const r = await window.cmiRecordIssued(currentEquipment, state); savedHist = !!r; } catch(e){} }
       showToast(savedHist ? 'PDF downloaded \u00b7 saved to inspection history' : 'PDF downloaded');

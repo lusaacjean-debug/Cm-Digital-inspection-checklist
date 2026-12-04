@@ -18,7 +18,7 @@ const DOC_REGISTER = {
  ],
  "gearbox": [
   "CMI-ROT-004",
-  "0"
+  "2"
  ],
  "agitator": [
   "CMI-ROT-005",
@@ -26,19 +26,19 @@ const DOC_REGISTER = {
  ],
  "linear-screen-standard": [
   "CMI-ROT-006",
-  "0"
+  "1"
  ],
  "mineral-sizer-standard": [
   "CMI-ROT-007",
-  "0"
+  "1"
  ],
  "jaw-crusher": [
   "CMI-ROT-008",
-  "0"
+  "1"
  ],
  "centrifugal-fan": [
   "CMI-ROT-009",
-  "0"
+  "1"
  ],
  "blower": [
   "CMI-ROT-010",
@@ -54,11 +54,11 @@ const DOC_REGISTER = {
  ],
  "conveyor-belt-pulleys": [
   "CMI-ROT-013",
-  "0"
+  "1"
  ],
  "screw-conveyor": [
   "CMI-ROT-014",
-  "0"
+  "1"
  ],
  "ball-sag-rod-mill": [
   "CMI-ROT-015",
